@@ -6,103 +6,103 @@ import timeago
 from typing import Optional, Dict, Any, List
 
 class PreDBClient:
-    """
-    PreDB API Client class
-    """
+	"""
+	PreDB API Client class
+	"""
 
-    API_URL = "https://api.predb.net/"
+	API_URL = "https://api.predb.net/"
 
-    # Status code mapping (class constant)
-    STATUS_MAP = {
-        1: "NUKED",
-        2: "UNNUKED",
-        3: "DELPRE",
-        4: "UNDELPRE"
-    }
+	# Status code mapping (class constant)
+	STATUS_MAP = {
+		1: "NUKED",
+		2: "UNNUKED",
+		3: "DELPRE",
+		4: "UNDELPRE"
+	}
 
-    # Search type to API parameter mapping (class constant)
-    TYPE_MAPPING = {
-        'dupe': None,      # default search
-        'search': None,    # default search
-        'pre': 'pre',
-        'nfo': 'nfo',
-        'group': 'group',
-        'section': 'section',
-        'cat': 'section',      # alias for section
-        'category': 'section', # alias for section
-        'genre': 'genre',
-        'tag': 'tag',
-        'lang': 'tag',         # alias for tag
-        'language': 'tag',     # alias for tag
-        'status': 'status',
-        'nuked': 'nuked',
-        'unnuked': 'unnuked',
-        'delpre': 'delpre',
-        'undelpre': 'undelpre'
-    }
+	# Search type to API parameter mapping (class constant)
+	TYPE_MAPPING = {
+		'dupe': None,      # default search
+		'search': None,    # default search
+		'pre': 'pre',
+		'nfo': 'nfo',
+		'group': 'group',
+		'section': 'section',
+		'cat': 'section',      # alias for section
+		'category': 'section', # alias for section
+		'genre': 'genre',
+		'tag': 'tag',
+		'lang': 'tag',         # alias for tag
+		'language': 'tag',     # alias for tag
+		'status': 'status',
+		'nuked': 'nuked',
+		'unnuked': 'unnuked',
+		'delpre': 'delpre',
+		'undelpre': 'undelpre'
+	}
 
-    def __init__(self):
-        """Initialize client with empty search state"""
-        self.search_query = ""
-        self.search_type = ""
+	def __init__(self):
+		"""Initialize client with empty search state"""
+		self.search_query = ""
+		self.search_type = ""
 
-    def search(self, search: str, user_agent: str) -> Optional[Dict[str, Any]]:
-        """
-        Main search function
+	def search(self, search: str, user_agent: str) -> Optional[Dict[str, Any]]:
+		"""
+		Main search function
 
-        Args:
-            search: Search query with optional command prefix (!type or /type)
-            user_agent: Additional user agent string to append
+		Args:
+			search: Search query with optional command prefix (!type or /type)
+			user_agent: Additional user agent string to append
 
-        Returns:
-            API response as dict or None if no search provided
-        """
-        if not search:
-            return None
+		Returns:
+			API response as dict or None if no search provided
+		"""
+		if not search:
+			return None
 
-        headers = {"User-Agent": f"predb-python-client v2.6.0/{user_agent}"}
-        print(search)
+		headers = {"User-Agent": f"predb-python-client v2.6.0/{user_agent}"}
+		print(search)
 
-        # Parse command and search type
-        command = "/" if search.startswith("/") else "!"
-        parts = search.split(maxsplit=1)
-        search_type = parts[0].replace(command, "").lower()
-        search_query = parts[1].strip() if len(parts) > 1 else ""
+		# Parse command and search type
+		command = "/" if search.startswith("/") else "!"
+		parts = search.split(maxsplit=1)
+		search_type = parts[0].replace(command, "").lower()
+		search_query = parts[1].strip() if len(parts) > 1 else ""
 
-        # Store for later use
-        self.search_type = search_type.capitalize()
-        self.search_query = "Last releases" if search_type == "last" else search_query
+		# Store for later use
+		self.search_type = search_type.capitalize()
+		self.search_query = "Last releases" if search_type == "last" else search_query
 
-        # Build API parameters
-        params = {}
-        if search_query:
-            params['q'] = search_query
+		# Build API parameters
+		params = {}
+		if search_query:
+			params['q'] = search_query
 
-        # Add type parameter based on mapping
-        if search_type in self.TYPE_MAPPING:
-            api_type = self.TYPE_MAPPING[search_type]
-            if api_type:
-                params['type'] = api_type
-        elif search_type != "last":
-            # Fallback for unknown types
-            params['type'] = search_type
+		# Add type parameter based on mapping
+		if search_type in self.TYPE_MAPPING:
+			api_type = self.TYPE_MAPPING[search_type]
+			if api_type:
+				params['type'] = api_type
+		elif search_type != "last":
+			# Fallback for unknown types
+			params['type'] = search_type
 
-        # Make API request with error handling
-        try:
-            response = requests.get(
-                self.API_URL,
-                params=params,
-                headers=headers,
-                timeout=10
-            )
-            response.raise_for_status()
-            return response.json()
-        except requests.exceptions.Timeout:
-            return {"status": "error", "message": "Request timeout"}
-        except requests.exceptions.RequestException as e:
-            return {"status": "error", "message": str(e)}
-        except ValueError as e:
-            return {"status": "error", "message": "Invalid JSON response"}
+		# Make API request with error handling
+		try:
+			response = requests.get(
+				self.API_URL,
+				params=params,
+				headers=headers,
+				timeout=10
+			)
+			response.raise_for_status()
+			return response.json()
+		except requests.exceptions.Timeout:
+			return {"status": "error", "message": "Request timeout"}
+		except requests.exceptions.RequestException as e:
+			return {"status": "error", "message": str(e)}
+		except ValueError as e:
+			return {"status": "error", "message": "Invalid JSON response"}
 
 	def format_as_text(self, results: Optional[Dict[str, Any]]) -> str:
 		"""
